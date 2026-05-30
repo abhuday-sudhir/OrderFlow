@@ -1,0 +1,39 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: auth-service
+              uri: http://localhost:8084
+              predicates:
+                - Path=/api/auth/**
+
+            - id: order-service
+              uri: http://localhost:8081
+              predicates:
+                - Path=/api/orders/**
+              filters:
+                - name: JwtAuthFilter
+
+            - id: inventory-service
+              uri: http://localhost:8082
+              predicates:
+                - Path=/api/inventory/**
+              filters:
+                - name: JwtAuthFilter
+
+            - id: payment-service
+              uri: http://localhost:8083
+              predicates:
+                - Path=/api/payments/**
+              filters:
+                - name: JwtAuthFilter
+
+jwt:
+  secret: orderflow-super-secret-key-minimum-256-bits-long!!
